@@ -5,24 +5,26 @@ import com.apexcare.appointment.client.PatientClient;
 import com.apexcare.appointment.client.dto.BillGenerateRequest;
 import com.apexcare.appointment.client.dto.BillResponseDTO;
 import com.apexcare.appointment.client.dto.ExistsResponse;
-import com.apexcare.appointment.dto.ApiResponse;
-import com.apexcare.appointment.dto.BookAppointmentRequest;
-import com.apexcare.appointment.dto.CompleteAppointmentRequest;
-import com.apexcare.appointment.dto.RescheduleAppointmentRequest;
+import com.apexcare.appointment.dto.*;
 import com.apexcare.appointment.entity.Appointment;
 import com.apexcare.appointment.entity.AppointmentStatus;
 import com.apexcare.appointment.entity.Doctor;
+import com.apexcare.appointment.entity.Notification;
+import com.apexcare.appointment.entity.Prescription;
 import com.apexcare.appointment.exception.AppointmentOverlapException;
 import com.apexcare.appointment.exception.InvalidAppointmentOperationException;
 import com.apexcare.appointment.exception.ResourceNotFoundException;
 import com.apexcare.appointment.repository.AppointmentRepository;
 import com.apexcare.appointment.repository.DoctorRepository;
+import com.apexcare.appointment.repository.NotificationRepository;
+import com.apexcare.appointment.repository.PrescriptionRepository;
 import com.apexcare.appointment.util.AppointmentValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -33,6 +35,8 @@ public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
     private final DoctorRepository doctorRepository;
+    private final PrescriptionRepository prescriptionRepository;
+    private final NotificationRepository notificationRepository;
     private final PatientClient patientClient;
     private final BillingClient billingClient;
 
@@ -72,7 +76,7 @@ public class AppointmentService {
             );
         }
 
-        // 5. Save and return appointment
+        // 5. Save appointment
         Appointment appointment = Appointment.builder()
                 .patientId(request.getPatientId())
                 .doctorId(request.getDoctorId())
@@ -86,6 +90,18 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(appointment);
         log.info("Booked appointment id: {} for patient: {} with doctor: {} on: {}",
                 saved.getId(), request.getPatientId(), doctor.getName(), saved.getAppointmentDate());
+
+        // 6. Trigger Smart Appointment Notification Reminder
+        createNotification(
+                saved.getPatientId(),
+                saved.getId(),
+                "patient" + saved.getPatientId() + "@apexcare.test",
+                "BOOKING_CONFIRMATION",
+                "SMS_AND_EMAIL",
+                "ApexCare Reminder: Your appointment #" + saved.getId() + " with " + doctor.getName() +
+                " is confirmed for " + saved.getAppointmentDate() + " at " + saved.getStartTime() + "."
+        );
+
         return saved;
     }
 
@@ -134,7 +150,20 @@ public class AppointmentService {
             appointment.setReason(request.getReason());
         }
 
-        return appointmentRepository.save(appointment);
+        Appointment saved = appointmentRepository.save(appointment);
+
+        // Smart Reschedule Reminder
+        createNotification(
+                saved.getPatientId(),
+                saved.getId(),
+                "patient" + saved.getPatientId() + "@apexcare.test",
+                "RESCHEDULE_ALERT",
+                "SMS_AND_EMAIL",
+                "ApexCare Alert: Your appointment #" + saved.getId() + " has been rescheduled to " +
+                saved.getAppointmentDate() + " at " + saved.getStartTime() + "."
+        );
+
+        return saved;
     }
 
     @Transactional
@@ -150,7 +179,19 @@ public class AppointmentService {
         }
 
         appointment.setStatus(AppointmentStatus.CANCELLED);
-        return appointmentRepository.save(appointment);
+        Appointment saved = appointmentRepository.save(appointment);
+
+        // Smart Cancellation Alert
+        createNotification(
+                saved.getPatientId(),
+                saved.getId(),
+                "patient" + saved.getPatientId() + "@apexcare.test",
+                "CANCELLATION_NOTICE",
+                "SMS_AND_EMAIL",
+                "ApexCare Notice: Your appointment #" + saved.getId() + " on " + saved.getAppointmentDate() + " has been cancelled."
+        );
+
+        return saved;
     }
 
     @Transactional
@@ -166,19 +207,26 @@ public class AppointmentService {
         Doctor doctor = doctorRepository.findById(appointment.getDoctorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor not found with id: " + appointment.getDoctorId()));
 
-        // Inter-service call to billing-service: generate consultation bill
+        // Calculate total prescribed medicine costs for this appointment
+        List<Prescription> prescriptions = prescriptionRepository.findByAppointmentId(appointment.getId());
+        BigDecimal totalMedicineCharges = prescriptions.stream()
+                .map(p -> p.getPrice() != null ? p.getPrice() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Inter-service call to billing-service: generate consultation + prescription bill
         BillGenerateRequest billRequest = BillGenerateRequest.builder()
                 .patientId(appointment.getPatientId())
                 .appointmentId(appointment.getId())
                 .consultationFee(doctor.getConsultationFee())
+                .medicineCharges(totalMedicineCharges)
                 .build();
 
         ApiResponse<BillResponseDTO> billResponse = billingClient.generateBill(billRequest);
         Long billId = null;
         if (billResponse != null && billResponse.getData() != null) {
             billId = billResponse.getData().getId();
-            log.info("Generated bill {} (id={}) for appointment {}",
-                    billResponse.getData().getBillNumber(), billId, appointment.getId());
+            log.info("Generated bill {} (id={}) with prescription fee ${} for appointment {}",
+                    billResponse.getData().getBillNumber(), billId, totalMedicineCharges, appointment.getId());
         }
 
         appointment.setStatus(AppointmentStatus.COMPLETED);
@@ -188,7 +236,93 @@ public class AppointmentService {
             appointment.setNotes(request.getNotes());
         }
 
-        return appointmentRepository.save(appointment);
+        Appointment saved = appointmentRepository.save(appointment);
+
+        // Smart Notification: Post-consultation & Invoice ready
+        createNotification(
+                saved.getPatientId(),
+                saved.getId(),
+                "patient" + saved.getPatientId() + "@apexcare.test",
+                "CONSULTATION_COMPLETED",
+                "EMAIL",
+                "ApexCare Update: Consultation completed by " + doctor.getName() + ". Prescription and Bill generated."
+        );
+
+        return saved;
+    }
+
+    // ==========================================
+    // NEW FEATURE 1: Digital Prescription Management
+    // ==========================================
+    @Transactional
+    public Prescription addPrescription(Long appointmentId, PrescriptionRequest request) {
+        Appointment appointment = getAppointmentById(appointmentId);
+
+        Prescription prescription = Prescription.builder()
+                .appointmentId(appointment.getId())
+                .patientId(appointment.getPatientId())
+                .doctorId(appointment.getDoctorId())
+                .medicineName(request.getMedicineName())
+                .dosage(request.getDosage())
+                .frequency(request.getFrequency())
+                .duration(request.getDuration())
+                .instructions(request.getInstructions())
+                .price(request.getPrice())
+                .build();
+
+        Prescription saved = prescriptionRepository.save(prescription);
+        log.info("Doctor {} prescribed {} to patient {} for appointment {}",
+                appointment.getDoctorId(), saved.getMedicineName(), appointment.getPatientId(), appointment.getId());
+
+        // Notify patient of new digital prescription
+        createNotification(
+                appointment.getPatientId(),
+                appointment.getId(),
+                "patient" + appointment.getPatientId() + "@apexcare.test",
+                "PRESCRIPTION_ISSUED",
+                "IN_APP",
+                "New E-Prescription issued: " + saved.getMedicineName() + " (" + saved.getDosage() + ", " + saved.getFrequency() + ")."
+        );
+
+        return saved;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Prescription> getPrescriptionsByAppointment(Long appointmentId) {
+        return prescriptionRepository.findByAppointmentId(appointmentId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Prescription> getPrescriptionsByPatient(Long patientId) {
+        return prescriptionRepository.findByPatientId(patientId);
+    }
+
+    // ==========================================
+    // NEW FEATURE 2: Smart Notification System
+    // ==========================================
+    @Transactional
+    public Notification createNotification(Long patientId, Long appointmentId, String contact, String type, String channel, String message) {
+        Notification notification = Notification.builder()
+                .patientId(patientId)
+                .appointmentId(appointmentId)
+                .recipientContact(contact != null ? contact : "patient@apexcare.test")
+                .notificationType(type)
+                .channel(channel)
+                .message(message)
+                .status("DELIVERED")
+                .build();
+
+        return notificationRepository.save(notification);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Notification> getNotificationsByPatient(Long patientId) {
+        return notificationRepository.findByPatientIdOrderBySentAtDesc(patientId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Notification> getNotificationsByAppointment(Long appointmentId) {
+        return notificationRepository.findByAppointmentIdOrderBySentAtDesc(appointmentId);
     }
 
     @Transactional(readOnly = true)

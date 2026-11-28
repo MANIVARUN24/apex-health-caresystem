@@ -1,10 +1,9 @@
 package com.apexcare.appointment.controller;
 
-import com.apexcare.appointment.dto.ApiResponse;
-import com.apexcare.appointment.dto.BookAppointmentRequest;
-import com.apexcare.appointment.dto.CompleteAppointmentRequest;
-import com.apexcare.appointment.dto.RescheduleAppointmentRequest;
+import com.apexcare.appointment.dto.*;
 import com.apexcare.appointment.entity.Appointment;
+import com.apexcare.appointment.entity.Notification;
+import com.apexcare.appointment.entity.Prescription;
 import com.apexcare.appointment.service.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -78,5 +77,48 @@ public class AppointmentController {
             @RequestBody(required = false) CompleteAppointmentRequest request) {
         Appointment completed = appointmentService.completeAppointment(id, request);
         return ResponseEntity.ok(ApiResponse.ok("Appointment marked as completed", completed));
+    }
+
+    // ==========================================
+    // NEW FEATURE 1: Digital Prescription Management
+    // ==========================================
+    @PostMapping("/{id}/prescriptions")
+    @PreAuthorize("hasAnyRole('DOCTOR', 'ADMIN')")
+    public ResponseEntity<ApiResponse<Prescription>> addPrescription(
+            @PathVariable Long id,
+            @Valid @RequestBody PrescriptionRequest request) {
+        Prescription prescription = appointmentService.addPrescription(id, request);
+        return new ResponseEntity<>(ApiResponse.ok("Prescription added to digital medical record successfully", prescription), HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{id}/prescriptions")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'RECEPTIONIST', 'BILLING_STAFF')")
+    public ResponseEntity<ApiResponse<List<Prescription>>> getPrescriptionsByAppointment(@PathVariable Long id) {
+        List<Prescription> prescriptions = appointmentService.getPrescriptionsByAppointment(id);
+        return ResponseEntity.ok(ApiResponse.ok("Appointment prescriptions retrieved successfully", prescriptions));
+    }
+
+    @GetMapping("/patient/{patientId}/prescriptions")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'RECEPTIONIST', 'BILLING_STAFF')")
+    public ResponseEntity<ApiResponse<List<Prescription>>> getPrescriptionsByPatient(@PathVariable Long patientId) {
+        List<Prescription> prescriptions = appointmentService.getPrescriptionsByPatient(patientId);
+        return ResponseEntity.ok(ApiResponse.ok("Patient digital prescription history retrieved successfully", prescriptions));
+    }
+
+    // ==========================================
+    // NEW FEATURE 2: Smart Notification System
+    // ==========================================
+    @GetMapping("/notifications/patient/{patientId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'RECEPTIONIST', 'BILLING_STAFF')")
+    public ResponseEntity<ApiResponse<List<Notification>>> getNotificationsByPatient(@PathVariable Long patientId) {
+        List<Notification> notifications = appointmentService.getNotificationsByPatient(patientId);
+        return ResponseEntity.ok(ApiResponse.ok("Patient smart notifications retrieved successfully", notifications));
+    }
+
+    @GetMapping("/{id}/notifications")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'RECEPTIONIST', 'BILLING_STAFF')")
+    public ResponseEntity<ApiResponse<List<Notification>>> getNotificationsByAppointment(@PathVariable Long id) {
+        List<Notification> notifications = appointmentService.getNotificationsByAppointment(id);
+        return ResponseEntity.ok(ApiResponse.ok("Appointment reminders retrieved successfully", notifications));
     }
 }

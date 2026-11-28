@@ -16,4 +16,6 @@ public class BillGenerateRequest {
     private Long patientId;
     private Long appointmentId;
     private BigDecimal consultationFee;
+    private BigDecimal medicineCharges;
+    private BigDecimal labCharges;
 }
