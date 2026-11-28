@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+**/target
+.idea
+*.iml
+.vscode
+postman
+docs
+*.log
+*.bat
