@@ -666,6 +666,99 @@
               "path": ["api", "appointments", "{{appointment_id}}", "cancel"]
             }
           }
+        },
+        {
+          "name": "Add Digital Prescription (Doctor/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineName\": \"Amlodipine\",\n  \"dosage\": \"5mg\",\n  \"frequency\": \"Once daily\",\n  \"duration\": \"14 days\",\n  \"instructions\": \"Take after breakfast with water\",\n  \"price\": 35.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointment_id}}/prescriptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "{{appointment_id}}", "prescriptions"]
+            }
+          }
+        },
+        {
+          "name": "Get Prescriptions for Appointment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointment_id}}/prescriptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "{{appointment_id}}", "prescriptions"]
+            }
+          }
+        },
+        {
+          "name": "Get Digital Prescription History for Patient",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/patient/{{patient_id}}/prescriptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "patient", "{{patient_id}}", "prescriptions"]
+            }
+          }
+        },
+        {
+          "name": "Get Smart Notifications for Patient",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/notifications/patient/{{patient_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "notifications", "patient", "{{patient_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Smart Reminders for Appointment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointment_id}}/notifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "{{appointment_id}}", "notifications"]
+            }
+          }
         }
       ]
     },

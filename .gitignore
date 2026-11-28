@@ -35,3 +35,6 @@ out/
 .env
 *.local
 *.log
+logs/
+.metadata/
+gateway-log.txt
