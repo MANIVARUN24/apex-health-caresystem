@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexCare Health Systems - Hospital Management & Database Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #0f172a;
+      --bg-card: rgba(15, 23, 42, 0.8);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(59, 130, 246, 0.4);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --teal: #0d9488;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #8b5cf6;
+      --radius: 12px;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
+                  radial-gradient(circle at 85% 85%, rgba(13, 148, 136, 0.1) 0%, transparent 45%),
+                  var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-blue { background: rgba(59, 130, 246, 0.15); color: var(--primary); border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-purple { background: rgba(139, 92, 246, 0.15); color: var(--purple); border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-rose { background: rgba(244, 63, 94, 0.15); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.3); }
+
+    /* Button Styles */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: white;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
+    }
+    .btn-primary:hover { opacity: 0.95; transform: translateY(-1px); }
+    .btn-emerald { background: linear-gradient(135deg, var(--emerald), #059669); color: white; }
+    .btn-rose { background: linear-gradient(135deg, var(--rose), #e11d48); color: white; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.06); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+    .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.78rem; border-radius: 6px; }
+
+    /* Inputs */
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-sub); margin-bottom: 0.4rem; }
+    input, select, textarea {
+      width: 100%;
+      background: rgba(10, 15, 30, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+
+    /* View Container */
+    .view-container { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+    /* Login Page Hero */
+    #loginView {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 120px);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .login-header h2 { font-size: 1.6rem; font-weight: 700; margin-top: 0.75rem; }
+    .login-header p { color: var(--text-sub); font-size: 0.875rem; margin-top: 0.25rem; }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    .role-btn {
+      padding: 0.85rem 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-btn:hover {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .role-title { font-weight: 600; font-size: 0.875rem; color: var(--text-main); }
+    .role-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    /* Dashboard Layout */
+    #dashboardView { display: none; }
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 0.35rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      padding: 0.55rem 1.15rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-tab.active {
+      color: white;
+      background: var(--primary);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    .card-title { font-size: 1.1rem; font-weight: 700; }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    .data-table th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+    .data-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+    .data-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+    .console-box {
+      background: #06090e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: #34d399;
+      max-height: 250px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .server-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      background: rgba(59, 130, 246, 0.12);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚕</div>
+      <span>ApexCare Portal</span>
+      <span class="badge badge-green">Gateway :8080</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <div id="headerUserTag" style="font-size: 0.85rem; color: var(--text-sub);">Guest</div>
+      <a href="http://localhost:8761" target="_blank" class="btn btn-secondary btn-sm">Eureka Discovery ↗</a>
+      <button id="logoutBtn" class="btn btn-secondary btn-sm" onclick="handleLogout()" style="display: none;">Logout</button>
+    </div>
+  </header>
+
+  <div class="view-container">
+
+    <!-- VIEW 1: DEDICATED LOGIN PAGE -->
+    <div id="loginView">
+      <div class="login-card">
+        <div class="login-header">
+          <div style="font-size: 2.5rem;">🏥</div>
+          <h2>Hospital Portal Login</h2>
+          <p>Authenticate to access live patient records, appointments & billing databases</p>
+        </div>
+
+        <form onsubmit="performLogin(event)">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="loginUsername" value="reception1" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" value="rec123" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem;">Login to Dashboard →</button>
+        </form>
+
+        <div style="margin-top: 2rem;">
+          <label style="text-align: center; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em;">Or 1-Click Instant Login as Test Role:</label>
+          <div class="role-grid">
+            <div class="role-btn" onclick="quickLogin('reception1', 'rec123')">
+              <div class="role-title">👩‍💼 Receptionist</div>
+              <div class="role-desc">reception1 / rec123</div>
+            </div>
+            <div class="role-btn" onclick="quickLogin('admin', 'admin123')">
+              <div class="role-title">🛡️ Administrator</div>
+              <div class="role-desc">admin / admin123</div>
+            </div>
+            <div class="role-btn" onclick="quickLogin('doctor1', 'doctor123')">
+              <div class="role-title">👨‍⚕️ Doctor</div>
+              <div class="role-desc">doctor1 / doctor123</div>
+            </div>
+            <div class="role-btn" onclick="quickLogin('billing1', 'bill123')">
+              <div class="role-title">💳 Billing Staff</div>
+              <div class="role-desc">billing1 / bill123</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: MAIN DASHBOARD & DATABASE VIEWER -->
+    <div id="dashboardView">
+      <div class="dashboard-header">
+        <div>
+          <h2 style="font-size: 1.5rem; font-weight: 700;">Clinical & Administrative Studio</h2>
+          <p style="font-size: 0.85rem; color: var(--text-sub);">Connected to live PostgreSQL microservice databases</p>
+        </div>
+        <div class="nav-tabs">
+          <button class="nav-tab active" onclick="showTab('tab-patients-data')">👥 Patients (patient_db)</button>
+          <button class="nav-tab" onclick="showTab('tab-appointments-data')">📅 Appointments (appointment_db)</button>
+          <button class="nav-tab" onclick="showTab('tab-doctors-data')">👨‍⚕️ Doctors</button>
+          <button class="nav-tab" onclick="showTab('tab-bills-data')">💳 Billing (billing_db)</button>
+          <button class="nav-tab" onclick="showTab('tab-lb-monitor')">⚖️ Load Balancing</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: PATIENTS DATABASE -->
+      <div id="tab-patients-data" class="tab-content">
+        <div class="grid-3" style="margin-bottom: 1.5rem;">
+          <div class="card" style="grid-column: span 1;">
+            <div class="card-head">
+              <span class="card-title">Register New Patient</span>
+              <button class="btn btn-secondary btn-sm" onclick="randomizePatientForm()">Randomize</button>
+            </div>
+            <form onsubmit="submitNewPatient(event)">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="newFirst" value="Sarah" required>
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="newLast" value="Connor" required>
+              </div>
+              <div class="form-group">
+                <label>Phone Number (Regex Checked)</label>
+                <input type="text" id="newPhone" value="9876543210" required>
+              </div>
+              <div class="form-group">
+                <label>Date of Birth</label>
+                <input type="date" id="newDob" value="1992-05-15" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Save to patient_db</button>
+            </form>
+          </div>
+
+          <div class="card" style="grid-column: span 2;">
+            <div class="card-head">
+              <span class="card-title">Live Patients Database (patient_db)</span>
+              <button class="btn btn-secondary btn-sm" onclick="loadPatientsTable()">↻ Refresh Table</button>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Date of Birth</th>
+                    <th>Gender</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="patientsTableBody">
+                  <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading live patient records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: APPOINTMENTS DATABASE -->
+      <div id="tab-appointments-data" class="tab-content" style="display: none;">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">Book New Appointment</span>
+            </div>
+            <form onsubmit="submitNewAppointment(event)">
+              <div class="form-group">
+                <label>Patient ID</label>
+                <input type="number" id="apptPatientId" value="1" required>
+              </div>
+              <div class="form-group">
+                <label>Doctor</label>
+                <select id="apptDoctorSelect"></select>
+              </div>
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="apptDate" value="2026-11-25" required>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>Start (HH:mm)</label>
+                  <input type="text" id="apptStart" value="10:00" required>
+                </div>
+                <div class="form-group">
+                  <label>End (HH:mm)</label>
+                  <input type="text" id="apptEnd" value="10:30" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;">Book Slot</button>
+              <button type="button" class="btn btn-rose" style="width: 100%;" onclick="triggerOverlapError()">Simulate Overlap Conflict (409)</button>
+            </form>
+          </div>
+
+          <div class="card" style="grid-column: span 2;">
+            <div class="card-head">
+              <span class="card-title">Appointments Schedule (appointment_db)</span>
+              <button class="btn btn-secondary btn-sm" onclick="loadAppointmentsTable()">↻ Refresh Schedule</button>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Patient ID</th>
+                  <th>Doctor ID</th>
+                  <th>Date</th>
+                  <th>Slot</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsTableBody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Select or load doctor schedule...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DOCTORS -->
+      <div id="tab-doctors-data" class="tab-content" style="display: none;">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Medical Staff & Specialists (appointment_db)</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadDoctorsTable()">↻ Refresh Doctors</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Doctor Name</th>
+                <th>Specialization</th>
+                <th>Consultation Fee</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="doctorsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: BILLING -->
+      <div id="tab-bills-data" class="tab-content" style="display: none;">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Invoices & Financial Records (billing_db)</span>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="number" id="queryApptId" placeholder="Appointment ID" style="width: 150px; padding: 0.35rem 0.6rem; font-size: 0.8rem;" value="1">
+              <button class="btn btn-primary btn-sm" onclick="loadBillForAppointment()">Fetch Invoice</button>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bill #</th>
+                <th>Patient Name (via Feign)</th>
+                <th>Appt ID</th>
+                <th>Fee</th>
+                <th>Tax (5%)</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="billsTableBody">
+              <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Enter an appointment ID to view its invoice</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 5: LOAD BALANCING -->
+      <div id="tab-lb-monitor" class="tab-content" style="display: none;">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Client-Side Load Balancing across Replicas</span>
+            <button class="btn btn-primary btn-sm" onclick="runLbTest()">Send 8 Live Requests</button>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 1rem;">
+            Spring Cloud Gateway dynamically resolves <code>lb://patient-service</code> and rotates between container replicas. The <code>X-Served-By</code> header proves round-robin execution.
+          </p>
+          <div id="lbLogContainer" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+        </div>
+      </div>
+
+      <!-- Live JSON Console -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Live API Gateway Activity</span>
+          <span id="liveServedBy" class="server-tag">No request sent</span>
+        </div>
+        <div id="liveConsole" class="console-box">// Ready. Actions and server responses will appear here in real-time...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let token = localStorage.getItem('apex_token') || '';
+    let role = localStorage.getItem('apex_role') || '';
+    let user = localStorage.getItem('apex_user') || '';
+
+    // Initialize UI state
+    if (token) {
+      showDashboard();
+    } else {
+      showLogin();
+    }
+
+    function showLogin() {
+      document.getElementById('loginView').style.display = 'flex';
+      document.getElementById('dashboardView').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = 'none';
+      document.getElementById('headerUserTag').textContent = 'Guest';
+    }
+
+    function showDashboard() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('dashboardView').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'inline-flex';
+      document.getElementById('headerUserTag').innerHTML = `<span style="color: var(--emerald);">● <strong>${user}</strong> (${role})</span>`;
+      
+      // Load initial data
+      loadPatientsTable();
+      loadDoctorsTable();
+      loadAppointmentsTable();
+    }
+
+    function handleLogout() {
+      token = ''; role = ''; user = '';
+      localStorage.clear();
+      showLogin();
+      logOutput('Session Cleared', { status: 'Logged out successfully' });
+    }
+
+    function getAuthHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      if (token) h['Authorization'] = 'Bearer ' + token;
+      return h;
+    }
+
+    function logOutput(title, json, headers = {}) {
+      const consoleEl = document.getElementById('liveConsole');
+      const tagEl = document.getElementById('liveServedBy');
+      if (headers['x-served-by']) {
+        tagEl.textContent = 'Served By: ' + headers['x-served-by'];
+      }
+      consoleEl.textContent = `[${new Date().toLocaleTimeString()}] ${title}\n` + JSON.stringify(json, null, 2);
+    }
+
+    async function performLogin(e) {
+      if (e) e.preventDefault();
+      const u = document.getElementById('loginUsername').value;
+      const p = document.getElementById('loginPassword').value;
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p })
+        });
+        const data = await res.json();
+        if (data.token) {
+          token = data.token;
+          role = data.role;
+          user = data.username;
+          localStorage.setItem('apex_token', token);
+          localStorage.setItem('apex_role', role);
+          localStorage.setItem('apex_user', user);
+          showDashboard();
+          logOutput('Authenticated as ' + user, data);
+        } else {
+          alert('Login failed: ' + (data.message || 'Invalid credentials'));
+        }
+      } catch (err) {
+        alert('Authentication error: ' + err.message);
+      }
+    }
+
+    function quickLogin(u, p) {
+      document.getElementById('loginUsername').value = u;
+      document.getElementById('loginPassword').value = p;
+      performLogin();
+    }
+
+    function showTab(tabId) {
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+      event.target.classList.add('active');
+      document.getElementById(tabId).style.display = 'block';
+    }
+
+    // 1. PATIENTS LOGIC
+    async function loadPatientsTable() {
+      const tbody = document.getElementById('patientsTableBody');
+      try {
+        const res = await fetch('/api/patients', { headers: getAuthHeaders() });
+        const json = await res.json();
+        const headers = Object.fromEntries(res.headers.entries());
+        logOutput('GET /api/patients', json, headers);
+
+        if (json.data && json.data.length > 0) {
+          tbody.innerHTML = json.data.map(p => `
+            <tr>
+              <td><strong>#${p.id}</strong></td>
+              <td>${p.firstName} ${p.lastName}</td>
+              <td><code>${p.phone}</code></td>
+              <td>${p.dateOfBirth}</td>
+              <td><span class="badge badge-blue">${p.gender}</span></td>
+              <td>
+                <button class="btn btn-secondary btn-sm" onclick="selectPatientForAppt(${p.id})">Select for Booking</button>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No patients found in patient_db.</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--rose);">Failed to load patients: ${err.message}</td></tr>`;
+      }
+    }
+
+    function randomizePatientForm() {
+      const r = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('newFirst').value = 'John' + r;
+      document.getElementById('newLast').value = 'Doe';
+      document.getElementById('newPhone').value = '9' + Math.floor(100000000 + Math.random() * 900000000);
+    }
+
+    async function submitNewPatient(e) {
+      e.preventDefault();
+      const payload = {
+        firstName: document.getElementById('newFirst').value,
+        lastName: document.getElementById('newLast').value,
+        dateOfBirth: document.getElementById('newDob').value,
+        gender: 'MALE',
+        phone: document.getElementById('newPhone').value,
+        email: `patient${Date.now()}@apexcare.test`,
+        address: '100 Medical Blvd'
+      };
+
+      const res = await fetch('/api/patients', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      logOutput('POST /api/patients', json, Object.fromEntries(res.headers.entries()));
+      loadPatientsTable();
+    }
+
+    function selectPatientForAppt(id) {
+      document.getElementById('apptPatientId').value = id;
+      showTab('tab-appointments-data');
+      document.querySelectorAll('.nav-tab')[1].classList.add('active');
+      document.querySelectorAll('.nav-tab')[0].classList.remove('active');
+    }
+
+    // 2. DOCTORS LOGIC
+    async function loadDoctorsTable() {
+      const tbody = document.getElementById('doctorsTableBody');
+      const select = document.getElementById('apptDoctorSelect');
+      try {
+        const res = await fetch('/api/doctors', { headers: getAuthHeaders() });
+        const json = await res.json();
+        logOutput('GET /api/doctors', json, Object.fromEntries(res.headers.entries()));
+
+        if (json.data && json.data.length > 0) {
+          tbody.innerHTML = json.data.map(d => `
+            <tr>
+              <td><strong>#${d.id}</strong></td>
+              <td>${d.name}</td>
+              <td><span class="badge badge-purple">${d.specialization}</span></td>
+              <td><strong>$${d.consultationFee.toFixed(2)}</strong></td>
+              <td><span class="badge badge-green">${d.active ? 'ACTIVE' : 'INACTIVE'}</span></td>
+            </tr>
+          `).join('');
+
+          select.innerHTML = json.data.map(d => `<option value="${d.id}">${d.name} (${d.specialization} - $${d.consultationFee})</option>`).join('');
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    // 3. APPOINTMENTS LOGIC
+    async function loadAppointmentsTable() {
+      const tbody = document.getElementById('appointmentsTableBody');
+      try {
+        const res = await fetch('/api/appointments/doctor/1', { headers: getAuthHeaders() });
+        const json = await res.json();
+        logOutput('GET /api/appointments/doctor/1', json, Object.fromEntries(res.headers.entries()));
+
+        if (json.data && json.data.length > 0) {
+          tbody.innerHTML = json.data.map(a => `
+            <tr>
+              <td><strong>#${a.id}</strong></td>
+              <td>Patient #${a.patientId}</td>
+              <td>Doctor #${a.doctorId}</td>
+              <td>${a.appointmentDate}</td>
+              <td><code>${a.startTime} - ${a.endTime}</code></td>
+              <td><span class="badge ${a.status === 'COMPLETED' ? 'badge-green' : (a.status === 'CANCELLED' ? 'badge-rose' : 'badge-amber')}">${a.status}</span></td>
+              <td>
+                ${a.status === 'SCHEDULED' ? `<button class="btn btn-emerald btn-sm" onclick="completeAppt(${a.id})">Complete & Auto-Bill</button>` : `<span style="font-size:0.75rem; color:var(--text-muted);">Completed</span>`}
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No appointments booked yet for Doctor #1.</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7">Error loading schedule: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function submitNewAppointment(e) {
+      e.preventDefault();
+      const payload = {
+        patientId: parseInt(document.getElementById('apptPatientId').value),
+        doctorId: parseInt(document.getElementById('apptDoctorSelect').value),
+        appointmentDate: document.getElementById('apptDate').value,
+        startTime: document.getElementById('apptStart').value,
+        endTime: document.getElementById('apptEnd').value,
+        reason: 'Consultation'
+      };
+
+      const res = await fetch('/api/appointments', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      logOutput('POST /api/appointments', json, Object.fromEntries(res.headers.entries()));
+      loadAppointmentsTable();
+    }
+
+    async function triggerOverlapError() {
+      const payload = {
+        patientId: parseInt(document.getElementById('apptPatientId').value),
+        doctorId: parseInt(document.getElementById('apptDoctorSelect').value),
+        appointmentDate: document.getElementById('apptDate').value,
+        startTime: '10:15',
+        endTime: '10:45',
+        reason: 'Overlap attempt'
+      };
+
+      const res = await fetch('/api/appointments', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      logOutput('POST /api/appointments (Overlap Check -> Expect 409)', json, Object.fromEntries(res.headers.entries()));
+      alert('Overlap Conflict Response (Status ' + res.status + '):\n' + (json.message || JSON.stringify(json)));
+    }
+
+    async function completeAppt(id) {
+      const res = await fetch(`/api/appointments/${id}/complete`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ notes: 'Concluded consultation' })
+      });
+      const json = await res.json();
+      logOutput('PUT /api/appointments/' + id + '/complete (Auto-Bill Triggered)', json, Object.fromEntries(res.headers.entries()));
+      loadAppointmentsTable();
+      document.getElementById('queryApptId').value = id;
+      loadBillForAppointment();
+    }
+
+    // 4. BILLING LOGIC
+    async function loadBillForAppointment() {
+      const apptId = document.getElementById('queryApptId').value;
+      const tbody = document.getElementById('billsTableBody');
+      try {
+        const res = await fetch(`/api/bills/appointment/${apptId}`, { headers: getAuthHeaders() });
+        const json = await res.json();
+        logOutput(`GET /api/bills/appointment/${apptId}`, json, Object.fromEntries(res.headers.entries()));
+
+        if (json.data && json.data.id) {
+          const b = json.data;
+          tbody.innerHTML = `
+            <tr>
+              <td><code>${b.billNumber}</code></td>
+              <td><strong>${b.patientName || 'N/A'}</strong></td>
+              <td>#${b.appointmentId}</td>
+              <td>$${b.consultationFee.toFixed(2)}</td>
+              <td>$${b.taxAmount.toFixed(2)}</td>
+              <td><strong style="color: var(--emerald);">$${b.totalAmount.toFixed(2)}</strong></td>
+              <td><span class="badge ${b.status === 'PAID' ? 'badge-green' : 'badge-amber'}">${b.status}</span></td>
+              <td>
+                ${b.status === 'PENDING' ? `<button class="btn btn-emerald btn-sm" onclick="payBillNow(${b.id}, ${b.totalAmount})">Pay Invoice</button>` : `<span style="font-size:0.75rem; color:var(--emerald);">✓ Settled</span>`}
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No invoice found for Appointment #${apptId}. Complete an appointment to auto-generate one!</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function payBillNow(billId, amount) {
+      const res = await fetch(`/api/bills/${billId}/pay`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ amount: amount, paymentMode: 'CASH', transactionRef: 'PORTAL-CASH' })
+      });
+      const json = await res.json();
+      logOutput(`POST /api/bills/${billId}/pay`, json, Object.fromEntries(res.headers.entries()));
+      loadBillForAppointment();
+    }
+
+    // 5. LOAD BALANCING LOGIC
+    async function runLbTest() {
+      const box = document.getElementById('lbLogContainer');
+      box.innerHTML = '<div style="color: var(--text-sub);">Firing 8 requests to GET /api/patients/1...</div>';
+      let html = '';
+      for (let i = 1; i <= 8; i++) {
+        const res = await fetch('/api/patients/1', { headers: getAuthHeaders() });
+        const servedBy = res.headers.get('x-served-by') || 'N/A';
+        html += `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 1rem; background:rgba(255,255,255,0.02); border-radius:8px; border:1px solid var(--border);">
+            <span>Request #${i}</span>
+            <span class="server-tag">X-Served-By: ${servedBy}</span>
+          </div>
+        `;
+      }
+      box.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
